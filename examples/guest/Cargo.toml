@@ -9,6 +9,6 @@ name = "demo"
 path = "src/main.rs"
 
 [dependencies]
-wasi-crypto-guest = "0.1.5"
+wasi-crypto-guest = "0.1.8"
 
 [workspace]
