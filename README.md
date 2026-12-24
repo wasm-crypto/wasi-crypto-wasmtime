@@ -40,12 +40,12 @@ time.
 ## Using it in your own embedder
 
 Add the crate alongside the Wasmtime release it targets. The version tracks
-Wasmtime's, so `wasi-crypto-wasmtime` 51.x is built against Wasmtime 51.x:
+Wasmtime's, so `wasi-crypto-wasmtime` 52.x is built against Wasmtime 52.x:
 
 ```toml
 [dependencies]
-wasmtime = "51"
-wasi-crypto-wasmtime = "51"
+wasmtime = "52"
+wasi-crypto-wasmtime = "52"
 ```
 
 Then wire it into your linker the same way you wire in WASI:
