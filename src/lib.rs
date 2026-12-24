@@ -294,7 +294,7 @@ impl generated::wasi_ephemeral_crypto_common::WasiEphemeralCryptoCommon for Wasi
     fn options_set_guest_buffer(
         &mut self,
         mem: &mut GuestMemory<'_>,
-        _handle: types::Options,
+        handle: types::Options,
         name: GuestPtr<str>,
         _buffer: GuestPtr<u8>,
         _buffer_len: types::Size,
@@ -303,10 +303,12 @@ impl generated::wasi_ephemeral_crypto_common::WasiEphemeralCryptoCommon for Wasi
         // scratch space straight into guest memory. It needs a `'static mut`
         // view of guest memory, which can't be produced soundly under Wiggle's
         // borrow model (the memory may grow and move). None of the algorithms
-        // implemented by the host actually read this buffer back, so accepting
-        // the option without storing it is behaviourally equivalent here.
-        let _ = read_str(mem, name)?;
-        Ok(())
+        // implemented by the host actually read this buffer back, so the host
+        // gets an empty one, and still checks the handle and the option name.
+        let name = read_str(mem, name)?;
+        Ok(self
+            .ctx
+            .options_set_guest_buffer(handle.into(), &name, &mut [])?)
     }
 
     fn array_output_len(
@@ -636,6 +638,18 @@ impl generated::wasi_ephemeral_crypto_signatures::WasiEphemeralCryptoSignatures 
         Ok(self.ctx.signature_state_open(kp.into())?.into())
     }
 
+    fn signature_state_open_with_options(
+        &mut self,
+        _mem: &mut GuestMemory<'_>,
+        kp: types::SignatureKeypair,
+        options: types::Options,
+    ) -> WResult<types::SignatureState> {
+        Ok(self
+            .ctx
+            .signature_state_open_with_options(kp.into(), options.into())?
+            .into())
+    }
+
     fn signature_state_update(
         &mut self,
         mem: &mut GuestMemory<'_>,
@@ -651,7 +665,7 @@ impl generated::wasi_ephemeral_crypto_signatures::WasiEphemeralCryptoSignatures 
         &mut self,
         _mem: &mut GuestMemory<'_>,
         state: types::SignatureState,
-    ) -> WResult<types::ArrayOutput> {
+    ) -> WResult<types::Signature> {
         Ok(self.ctx.signature_state_sign(state.into())?.into())
     }
 
@@ -671,6 +685,18 @@ impl generated::wasi_ephemeral_crypto_signatures::WasiEphemeralCryptoSignatures 
         Ok(self
             .ctx
             .signature_verification_state_open(kp.into())?
+            .into())
+    }
+
+    fn signature_verification_state_open_with_options(
+        &mut self,
+        _mem: &mut GuestMemory<'_>,
+        kp: types::SignaturePublickey,
+        options: types::Options,
+    ) -> WResult<types::SignatureVerificationState> {
+        Ok(self
+            .ctx
+            .signature_verification_state_open_with_options(kp.into(), options.into())?
             .into())
     }
 
